@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>운명의 부적</title>
+<meta name="description" content="복채 0원! 오늘의 운명 부적을 뽑아 보세요">
+<meta property="og:title" content="운명의 부적">
+<meta property="og:description" content="복채 0원! 오늘의 운명 부적을 뽑아 보세요">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Brush+Script&display=swap">
+<style>
+  :root {
+    --bg1: #4a2f7a;
+    --bg2: #140d2e;
+    --gold: #ffd95a;
+    --gold-deep: #f5b921;
+    --red: #c4160c;
+    --ink: #202552;
+    --card-bg: #2a1a55;
+    --soft: rgba(255, 255, 255, 0.84);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 24%, var(--bg1), var(--bg2) 76%);
+    color: #fff;
+    font-family: Gaegu, "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    text-align: center;
+    word-break: keep-all;
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  main {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 22px 18px 24px;
+    position: relative;
+    isolation: isolate;
+  }
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+      radial-gradient(2px 2px at 14% 18%, #ffe999, transparent 70%),
+      radial-gradient(1.5px 1.5px at 82% 12%, #ffffff, transparent 70%),
+      radial-gradient(2px 2px at 74% 34%, #ffd95a, transparent 70%),
+      radial-gradient(1.5px 1.5px at 22% 62%, #d8c8ff, transparent 70%),
+      radial-gradient(2px 2px at 88% 72%, #ffe999, transparent 70%),
+      radial-gradient(1.5px 1.5px at 10% 85%, #ffffff, transparent 70%),
+      radial-gradient(1.5px 1.5px at 54% 9%, #ffffff, transparent 70%);
+    opacity: 0.8;
+  }
+  h1 {
+    font-size: 2.15rem;
+    margin: 2px 0 4px;
+    line-height: 1.18;
+    color: var(--gold);
+    text-shadow: 0 3px 0 rgba(20, 13, 46, 0.8);
+  }
+  .subtitle {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    color: var(--soft);
+  }
+  #hero {
+    position: relative;
+    margin: 6px 0 12px;
+  }
+  #hero > svg {
+    display: block;
+    width: 56%;
+    max-width: 230px;
+    margin: 0 auto;
+  }
+  #cards {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 2px 0 14px;
+    padding: 4px 0 6px;
+  }
+  .card-btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 112px;
+    margin: 0;
+    padding: 8px 3px;
+    border: 3px solid var(--gold);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: #fff;
+    font: inherit;
+    font-size: 0.98rem;
+    line-height: 1.15;
+    box-shadow: inset 0 0 0 2px var(--card-bg), inset 0 0 0 3.5px rgba(255, 217, 90, 0.85), 0 6px 14px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    align-items: center;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card-btn .ico {
+    font-size: clamp(1.55rem, 7.5vw, 2.05rem);
+    line-height: 1;
+  }
+  .card-btn:nth-child(1) { transform: rotate(-7deg) translateY(7px); }
+  .card-btn:nth-child(2) { transform: rotate(-3.5deg) translateY(1px); }
+  .card-btn:nth-child(4) { transform: rotate(3.5deg) translateY(1px); }
+  .card-btn:nth-child(5) { transform: rotate(7deg) translateY(7px); }
+  .card-btn[aria-pressed="true"] {
+    background: var(--gold);
+    color: var(--ink);
+    transform: translateY(-13px) scale(1.07);
+    box-shadow: 0 0 22px rgba(255, 217, 90, 0.65), 0 10px 18px rgba(0, 0, 0, 0.35);
+    z-index: 2;
+  }
+  .inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 6px 0 12px;
+  }
+  .field {
+    width: 100%;
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: Pretendard, Gaegu, sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 12px 14px;
+    outline: none;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+  }
+  .field::placeholder { color: #7a80a6; }
+  .field:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 217, 90, 0.35); }
+  .btn {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    margin: 8px 0 0;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    font-family: Gaegu, Pretendard, sans-serif;
+    font-weight: 700;
+    font-size: 1.28rem;
+    color: var(--ink);
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.32);
+    transition: transform 0.1s ease, filter 0.15s ease;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.32); }
+  .btn-primary { background: linear-gradient(180deg, #ffe270, var(--gold-deep)); }
+  .btn-insta {
+    background: linear-gradient(135deg, #feda75 0%, #fa7e1e 32%, #d62976 68%, #962fbf 100%);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .btn-row .btn { margin-top: 0; font-size: 1.12rem; }
+  #msg {
+    min-height: 24px;
+    margin: 8px 0 0;
+    font-size: 1.05rem;
+    color: #ffe285;
+  }
+  /* Result view: forehead-stuck charm! */
+  #stage {
+    position: relative;
+    width: 100%;
+    max-width: 330px;
+    margin: 20px auto 14px;
+    padding-top: 4px;
+  }
+  #stage::before {
+    content: "";
+    position: absolute;
+    inset: -8% -12% 4%;
+    z-index: -1;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(255, 230, 128, 0.4) 0 7deg, transparent 7deg 18deg);
+    -webkit-mask: radial-gradient(#000 32%, transparent 72%);
+    mask: radial-gradient(#000 32%, transparent 72%);
+    animation: spinSlow 24s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  #stage > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    position: relative;
+    z-index: 1;
+    transform: translateZ(0);
+  }
+  #bu {
+    position: absolute;
+    left: 29%;
+    top: 26.5%;
+    width: 42%;
+    aspect-ratio: 0.78 / 1;
+    z-index: 2;
+    background: linear-gradient(180deg, #ffe05d, #ffd23f);
+    color: var(--red);
+    border: 4px solid var(--red);
+    border-radius: 6px;
+    box-shadow: 0 0 0 4px #ffd23f, 0 0 26px 6px rgba(255, 230, 128, 0.65), 0 8px 16px rgba(0, 0, 0, 0.28);
+    font-family: "Nanum Brush Script", Gaegu, cursive;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 6px;
+    transform: rotate(-2deg) translateZ(0);
+    transform-origin: center;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+  #bu .bu-top {
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    border-bottom: 1.5px solid rgba(196, 22, 12, 0.55);
+    padding-bottom: 3px;
+    width: 92%;
+    white-space: nowrap;
+  }
+  #bu .bu-hanja {
+    font-size: clamp(2.8rem, 14vw, 3.8rem);
+    line-height: 1;
+    margin: 1px 0;
+  }
+  #bu .bu-word {
+    font-size: clamp(1.18rem, 5.4vw, 1.48rem);
+    line-height: 1.08;
+  }
+  #bu .bu-sub {
+    font-family: Gaegu, Pretendard, sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.2;
+    color: #98140d;
+    padding: 0 2px;
+  }
+  #bu .bu-stamp {
+    font-family: Pretendard, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--red);
+    border: 1.5px solid var(--red);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-top: 2px;
+  }
+  #bu.fly { animation: fly 0.85s cubic-bezier(.32, .05, .45, 1) both; }
+  #stage.hit > svg { animation: hit 0.42s 0.85s ease-out; }
+  @keyframes fly {
+    0% { transform: translate3d(0, -180px, 0) scale(0.32) rotate(-210deg); opacity: 0; }
+    25% { opacity: 1; }
+    82% { transform: translate3d(0, 4px, 0) scale(1.05) rotate(3deg); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0) rotate(-2deg); opacity: 1; }
+  }
+  @keyframes hit {
+    20% { transform: translate3d(-6px, 3px, 0) scale(1.02); }
+    45% { transform: translate3d(5px, -2px, 0); }
+    70% { transform: translate3d(-3px, 1px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  .wish-box {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(255, 217, 90, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 6px 0 12px;
+    font-family: Pretendard, Gaegu, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #fff6d1;
+  }
+  .wish-box strong { color: var(--gold); }
+  .lucky-meta {
+    margin-top: 6px;
+    font-size: 0.88rem;
+    color: #d9cdf8;
+  }
+  #save-status {
+    min-height: 20px;
+    margin: 6px 0 0;
+    font-family: Pretendard, sans-serif;
+    font-size: 0.88rem;
+    color: #ffe285;
+  }
+  .note {
+    margin: 16px 0 0;
+    font-family: Pretendard, sans-serif;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    #bu.fly, #stage.hit, #stage::before { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<main>
+  <section id="ask">
+    <h1>오늘의 운명,<br>네 복이 도착했어</h1>
+    <p class="subtitle">운명의 부적 한 장을 골라 봐</p>
+
+    <div id="hero">
+      <svg viewBox="230 300 600 690" role="img" aria-label="갸웃하는 마법사 캐릭터">
+        <g stroke="#202552" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+          <ellipse cx="530" cy="962" rx="200" ry="20" fill="#aebff0" stroke="none"/>
+          <ellipse cx="480" cy="940" rx="48" ry="28"/>
+          <ellipse cx="582" cy="940" rx="48" ry="28"/>
+          <path fill="#ffcf3f" d="M450 790Q530 760 610 790Q660 930 610 935Q530 955 450 935Q400 930 450 790Z"/>
+          <ellipse cx="420" cy="855" rx="30" ry="44" transform="rotate(35 420 855)"/>
+          <g transform="rotate(10 530 620)">
+            <ellipse cx="530" cy="615" rx="245" ry="212"/>
+            <g fill="#202552">
+              <ellipse cx="435" cy="625" rx="36" ry="44"/>
+              <ellipse cx="625" cy="625" rx="36" ry="44"/>
+            </g>
+            <g fill="#fff" stroke="none">
+              <circle cx="447" cy="606" r="15"/>
+              <circle cx="637" cy="606" r="15"/>
+              <circle cx="423" cy="645" r="7"/>
+              <circle cx="613" cy="645" r="7"/>
+            </g>
+            <g fill="#ffb3c1" stroke="none">
+              <ellipse cx="365" cy="705" rx="48" ry="27"/>
+              <ellipse cx="695" cy="705" rx="48" ry="27"/>
+            </g>
+            <path fill="#ff8fa3" d="M505 700Q530 690 555 700Q530 750 505 700Z"/>
+            <path fill="#6a3fc4" d="M385 450Q470 390 530 302Q590 390 675 450Q530 410 385 450Z"/>
+            <path fill="#ffd95a" stroke="none" d="M530 355l9 20 22 3-16 15 4 22-19-11-19 11 4-22-16-15 22-3Z"/>
+          </g>
+          <circle cx="530" cy="865" r="62" fill="#bfe9ff"/>
+          <circle cx="508" cy="843" r="14" fill="#fff" stroke="none"/>
+          <ellipse cx="660" cy="800" rx="34" ry="42" transform="rotate(30 660 800)"/>
+        </g>
+      </svg>
+      <div id="cards" role="group" aria-label="운명 카드 5종"></div>
+    </div>
+
+    <div class="inputs">
+      <input id="nick" class="field" type="text" maxlength="10" placeholder="이름 또는 닉네임 (선택 · 예: 별명)">
+      <input id="wish" class="field" type="text" maxlength="24" placeholder="2027년 소원 한 줄 (선택 · 최대 24자)">
+    </div>
+
+    <button id="go" class="btn btn-primary" type="button">복채 0원! 내 부적 받기</button>
+    <p id="msg" role="status"></p>
+  </section>
+
+  <section id="res" hidden>
+    <h1 id="res-title"></h1>
+    <p id="res-sub" class="subtitle"></p>
+
+    <div id="stage">
+      <svg viewBox="0 -20 100 136" aria-hidden="true">
+        <g stroke="#202552" stroke-width="1.6" stroke-linejoin="round" fill="#fff">
+          <path fill="#ffcf3f" d="M35 94Q50 89 65 94Q74 113 65 114H35Q26 113 35 94Z"/>
+          <ellipse cx="50" cy="54" rx="46" ry="44"/>
+          <g fill="#202552" stroke="none">
+            <ellipse cx="35" cy="79" rx="4" ry="5"/>
+            <ellipse cx="65" cy="79" rx="4" ry="5"/>
+          </g>
+          <g fill="#fff" stroke="none">
+            <circle cx="36.5" cy="77" r="1.7"/>
+            <circle cx="66.5" cy="77" r="1.7"/>
+          </g>
+          <g fill="#ffb3c1" stroke="none">
+            <ellipse cx="23" cy="85" rx="6" ry="3"/>
+            <ellipse cx="77" cy="85" rx="6" ry="3"/>
+          </g>
+          <path fill="none" stroke-width="2.5" stroke-linecap="round" d="M27 70L42 74M73 70L58 74M45 87H55"/>
+          <path fill="#6a3fc4" d="M20 20Q38 6 50-16Q62 6 80 20Q50 8 20 20Z"/>
+          <path fill="#ffd95a" stroke="none" d="M50-4l1.8 4.4 4.8.6-3.6 3.2 1 4.8-4-2.4-4 2.4 1-4.8-3.6-3.2 4.8-.6Z"/>
+        </g>
+      </svg>
+      <div id="bu" aria-live="polite"></div>
+    </div>
+
+    <div class="wish-box">
+      <div id="wish-line"></div>
+      <div id="lucky-line" class="lucky-meta"></div>
+    </div>
+
+    <button id="save-story" class="btn btn-insta" type="button">📸 인스타 스토리(9:16) 이미지 저장</button>
+    <div class="btn-row">
+      <button id="reroll" class="btn btn-primary" type="button">다른 문구 뽑기</button>
+      <button id="again" class="btn" type="button">카드 다시 고르기</button>
+    </div>
+    <p id="save-status" role="status"></p>
+  </section>
+
+  <p class="note">적은 이름과 소원은 어디에도 저장하거나 보내지 않아요.<br>재미로 만들고 인스타에 공유하는 부적이에요.</p>
+</main>
+
+<script>
+const CATEGORIES = [
+  {
+    key: "work",
+    label: "일·공부",
+    emoji: "📚",
+    hanja: "合格",
+    name: "성취 부적",
+    fortunes: [
+      { short: "막힘없이 술술", detail: "찍은 문제도, 준비한 말도 딱 맞아떨어져요." },
+      { short: "한 번에 패스", detail: "긴장한 순간일수록 머리가 맑게 켜져요." },
+      { short: "결국 내 편", detail: "지금 쌓아 둔 노력이 뜻밖의 타이밍에 빛나요." },
+      { short: "집중력 풀충전", detail: "딴생각 싹 비우고 오늘 분량을 깔끔히 끝내요." },
+      { short: "실력으로 증명", detail: "조용히 준비한 한 방이 크게 통하는 해예요." }
+    ]
+  },
+  {
+    key: "money",
+    label: "돈",
+    emoji: "💸",
+    hanja: "財",
+    name: "재물 부적",
+    fortunes: [
+      { short: "들어온 돈 머묾", detail: "새는 구멍은 닫히고 알짜 수익만 차곡차곡." },
+      { short: "뜻밖의 보너스", detail: "기대 안 한 곳에서 기분 좋은 입금이 와요." },
+      { short: "쓸수록 불리는 운", detail: "가성비와 타이밍을 정확히 짚는 눈이 트여요." },
+      { short: "통장 두둑해짐", detail: "꾸준히 모은 씨앗이 묵직하게 자라는 흐름이에요." },
+      { short: "복채 0원 대박", detail: "작은 기회도 놓치지 않아 살림이 한결 가벼워져요." }
+    ]
+  },
+  {
+    key: "people",
+    label: "사람 관계",
+    emoji: "💬",
+    hanja: "和",
+    name: "화합 부적",
+    fortunes: [
+      { short: "좋은 인연만 가까이", detail: "마음을 깎아먹는 인연은 자연스럽게 비켜가요." },
+      { short: "말 한마디의 복", detail: "편하게 건넨 진심이 더 큰 호의로 돌아와요." },
+      { short: "마음 맞는 귀인", detail: "굳이 애쓰지 않아도 통하는 사람을 만나요." },
+      { short: "단단한 내 편", detail: "필요한 순간에 든든한 응원군이 딱 나타나요." },
+      { short: "오해는 눈 녹듯", detail: "꼬였던 매듭이 생각보다 가볍게 풀려요." }
+    ]
+  },
+  {
+    key: "family",
+    label: "가족",
+    emoji: "🏠",
+    hanja: "福",
+    name: "가정화목 부적",
+    fortunes: [
+      { short: "웃음 끊이지 않음", detail: "소소한 저녁 식탁이 제일 큰 행복이 돼요." },
+      { short: "건강이 제일 큰 복", detail: "가족 모두 아프지 않고 평안하게 한 해를 건너요." },
+      { short: "집안 공기 포근", detail: "서로 한 발씩 양보해 잔소리보다 응원이 늘어요." },
+      { short: "기쁜 소식 연달아", detail: "식구마다 자기 자리에서 반가운 성취가 찾아와요." },
+      { short: "든든한 우리 집", detail: "바깥일이 고돼도 돌아오면 바로 충전되는 한 해예요." }
+    ]
+  },
+  {
+    key: "future",
+    label: "미래",
+    emoji: "🧭",
+    hanja: "運",
+    name: "행운 부적",
+    fortunes: [
+      { short: "가는 길마다 열림", detail: "망설이던 첫 걸음을 떼면 다음 문이 알아서 열려요." },
+      { short: "분명히 잘 된다", detail: "지금 고민하는 일, 결국 웃으면서 돌아보게 돼요." },
+      { short: "타이밍의 축복", detail: "조금 늦은 줄 알았는데 오히려 제일 좋은 때였어요." },
+      { short: "용기 낼수록 대박", detail: "내가 낸 아이디어가 진짜 판을 바꾸는 한 해예요." },
+      { short: "바람대로 순항", detail: "마음먹은 방향 그대로 쭉 나아가도 좋아요." }
+    ]
+  }
+];
+
+const LUCKY_ITEMS = [
+  "따뜻한 아메리카노", "노란 메모지", "가벼운 산책 10분", "좋은 노래 한 곡",
+  "깨끗한 손거울", "달콤한 초콜릿 한 조각", "초록색 볼펜", "창가 햇빛 5분"
+];
+
+const $ = id => document.getElementById(id);
+let pick = 1; // default highlight on "돈" so the landing screen feels alive
+let currentFortune = null;
+let currentLucky = null;
+
+CATEGORIES.forEach((cat, idx) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "card-btn";
+  btn.setAttribute("aria-pressed", String(idx === pick));
+  const ico = document.createElement("span");
+  ico.className = "ico";
+  ico.textContent = cat.emoji;
+  const lbl = document.createElement("span");
+  lbl.textContent = cat.label;
+  btn.append(ico, lbl);
+  btn.onclick = () => {
+    pick = idx;
+    [...$("cards").children].forEach((el, i) => {
+      el.setAttribute("aria-pressed", String(i === idx));
+    });
+  };
+  $("cards").append(btn);
+});
+
+function pickRandom(list, exclude) {
+  if (list.length <= 1) return list[0];
+  let next = list[Math.floor(Math.random() * list.length)];
+  while (next === exclude) next = list[Math.floor(Math.random() * list.length)];
+  return next;
+}
+
+function getUserText() {
+  const nick = $("nick").value.trim();
+  const wish = $("wish").value.trim();
+  return { nick, wish };
+}
+
+function showResult(isReroll) {
+  const cat = CATEGORIES[pick];
+  if (!cat) {
+    $("msg").textContent = "카드를 한 장 골라 줘.";
+    return;
+  }
+  const { nick, wish } = getUserText();
+  currentFortune = pickRandom(cat.fortunes, isReroll ? currentFortune : null);
+  currentLucky = {
+    num: Math.floor(Math.random() * 45) + 1,
+    item: pickRandom(LUCKY_ITEMS, currentLucky ? currentLucky.item : null)
+  };
+
+  $("res-title").textContent = (nick ? nick + "님, " : "") + "받아라! " + cat.name;
+  $("res-sub").textContent = currentFortune.detail;
+
+  const bu = $("bu");
+  bu.textContent = "";
+  const top = document.createElement("span");
+  top.className = "bu-top";
+  top.textContent = "✦ 2027 소원성취 ✦";
+  const hanja = document.createElement("b");
+  hanja.className = "bu-hanja";
+  hanja.textContent = cat.hanja;
+  const word = document.createElement("strong");
+  word.className = "bu-word";
+  word.textContent = cat.name;
+  const sub = document.createElement("span");
+  sub.className = "bu-sub";
+  sub.textContent = currentFortune.short;
+  const stamp = document.createElement("span");
+  stamp.className = "bu-stamp";
+  stamp.textContent = nick ? nick + " 전용" : "복채 0원";
+  bu.append(top, hanja, word, sub, stamp);
+
+  const wishLine = $("wish-line");
+  wishLine.textContent = "";
+  if (wish) {
+    const label = document.createElement("strong");
+    label.textContent = "소원: ";
+    wishLine.append(label, document.createTextNode("“" + wish + "”"));
+  } else {
+    wishLine.textContent = "마음속에 담은 2027 소원, 꼭 이뤄질 거예요.";
+  }
+  $("lucky-line").textContent =
+    "행운 숫자 " + currentLucky.num + " · 행운 아이템: " + currentLucky.item;
+
+  $("msg").textContent = "";
+  $("save-status").textContent = "";
+  $("ask").hidden = true;
+  $("res").hidden = false;
+  window.scrollTo(0, 0);
+
+  bu.classList.remove("fly");
+  $("stage").classList.remove("hit");
+  void bu.offsetWidth;
+  bu.classList.add("fly");
+  $("stage").classList.add("hit");
+}
+
+$("go").onclick = () => showResult(false);
+$("reroll").onclick = () => showResult(true);
+$("again").onclick = () => {
+  $("res").hidden = true;
+  $("ask").hidden = false;
+  window.scrollTo(0, 0);
+};
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  const lines = [];
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? line + " " + words[i] : words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = words[i];
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  return lines.length;
+}
+
+function renderStoryCanvas() {
+  const cat = CATEGORIES[pick];
+  const { nick, wish } = getUserText();
+  const W = 1080, H = 1920;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  // Background gradient
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.34, 80, W * 0.5, H * 0.42, 1180);
+  bg.addColorStop(0, "#5c3a97");
+  bg.addColorStop(0.55, "#2b1952");
+  bg.addColorStop(1, "#120b28");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle starburst rays behind talisman
+  ctx.save();
+  ctx.translate(W / 2, 920);
+  for (let i = 0; i < 20; i++) {
+    ctx.rotate((Math.PI * 2) / 20);
+    ctx.fillStyle = "rgba(255, 224, 120, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-42, -900);
+    ctx.lineTo(42, -900);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Sparkle dots
+  const stars = [
+    [140, 220, 7], [920, 190, 5], [220, 480, 4], [880, 520, 8],
+    [120, 1280, 6], [960, 1340, 5], [260, 1650, 4], [840, 1690, 6]
+  ];
+  ctx.fillStyle = "#ffe896";
+  stars.forEach(([x, y, r]) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Top title
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(255,255,255,0.82)";
+  ctx.font = "700 40px Pretendard, sans-serif";
+  ctx.fillText("운명의 부적", W / 2, 230);
+
+  ctx.fillStyle = "#ffd95a";
+  ctx.font = "700 84px Gaegu, Pretendard, sans-serif";
+  ctx.fillText((nick ? nick + "님, " : "") + cat.name + " 도착!", W / 2, 336);
+
+  // Cute character head & shoulders peeking beneath the charm
+  ctx.save();
+  ctx.translate(W / 2, 1160);
+  // Wizard body
+  ctx.fillStyle = "#ffcf3f";
+  ctx.strokeStyle = "#202552";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-115, 160);
+  ctx.quadraticCurveTo(0, 120, 115, 160);
+  ctx.quadraticCurveTo(165, 290, 105, 310);
+  ctx.lineTo(-105, 310);
+  ctx.quadraticCurveTo(-165, 290, -115, 160);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Head
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.ellipse(0, -120, 310, 290, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Wizard hat peeking above charm
+  ctx.fillStyle = "#6a3fc4";
+  ctx.beginPath();
+  ctx.moveTo(-210, -335);
+  ctx.quadraticCurveTo(-80, -455, 0, -560);
+  ctx.quadraticCurveTo(80, -455, 210, -335);
+  ctx.quadraticCurveTo(0, -395, -210, -335);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Star on hat
+  ctx.fillStyle = "#ffd95a";
+  ctx.beginPath();
+  ctx.arc(0, -445, 26, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Determined cute eyes & blush
+  ctx.fillStyle = "#202552";
+  ctx.beginPath();
+  ctx.ellipse(-105, 45, 26, 33, 0, 0, Math.PI * 2);
+  ctx.ellipse(105, 45, 26, 33, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(-96, 32, 11, 0, Math.PI * 2);
+  ctx.arc(114, 32, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#ffb3c1";
+  ctx.beginPath();
+  ctx.ellipse(-185, 88, 38, 20, 0, 0, Math.PI * 2);
+  ctx.ellipse(185, 88, 38, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyebrows & mouth
+  ctx.strokeStyle = "#202552";
+  ctx.lineWidth = 14;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-160, -8);
+  ctx.lineTo(-65, 16);
+  ctx.moveTo(160, -8);
+  ctx.lineTo(65, 16);
+  ctx.moveTo(-36, 102);
+  ctx.lineTo(36, 102);
+  ctx.stroke();
+  ctx.restore();
+
+  // Glowing forehead talisman
+  ctx.save();
+  ctx.translate(W / 2, 825);
+  ctx.rotate(-0.035);
+  const tw = 420, th = 600;
+  ctx.shadowColor = "rgba(255, 224, 102, 0.85)";
+  ctx.shadowBlur = 55;
+  ctx.fillStyle = "#ffd23f";
+  roundRect(ctx, -tw / 2 - 16, -th / 2 - 16, tw + 32, th + 32, 18);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.strokeStyle = "#c4160c";
+  ctx.lineWidth = 11;
+  roundRect(ctx, -tw / 2, -th / 2, tw, th, 10);
+  ctx.stroke();
+
+  ctx.fillStyle = "#c4160c";
+  ctx.font = "700 42px Pretendard, sans-serif";
+  ctx.fillText("✦ 소원성취 ✦", 0, -205);
+
+  ctx.strokeStyle = "rgba(196, 22, 12, 0.5)";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-165, -175);
+  ctx.lineTo(165, -175);
+  ctx.stroke();
+
+  ctx.font = '700 230px "Nanum Brush Script", Gaegu, serif';
+  ctx.fillText(cat.hanja, 0, 50);
+
+  ctx.font = "700 72px Gaegu, Pretendard, sans-serif";
+  ctx.fillText(cat.name, 0, 148);
+
+  ctx.fillStyle = "#98140d";
+  ctx.font = "700 40px Gaegu, Pretendard, sans-serif";
+  ctx.fillText(currentFortune.short, 0, 212);
+
+  // Stamp pill
+  ctx.strokeStyle = "#c4160c";
+  ctx.lineWidth = 4;
+  roundRect(ctx, -100, 236, 200, 44, 10);
+  ctx.stroke();
+  ctx.fillStyle = "#c4160c";
+  ctx.font = "700 24px Pretendard, sans-serif";
+  ctx.fillText(nick ? nick + " 전용" : "복채 0원", 0, 267);
+  ctx.restore();
+
+  // Bottom fortune card
+  ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+  ctx.strokeStyle = "rgba(255, 217, 90, 0.55)";
+  ctx.lineWidth = 4;
+  roundRect(ctx, 100, 1500, 880, 240, 32);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff8dc";
+  ctx.font = "700 40px Pretendard, sans-serif";
+  if (wish) {
+    wrapText(ctx, "“" + wish + "”", W / 2, 1575, 780, 54);
+    ctx.fillStyle = "#ffd95a";
+    ctx.font = "600 32px Pretendard, sans-serif";
+    ctx.fillText(currentFortune.detail, W / 2, 1650);
+  } else {
+    wrapText(ctx, currentFortune.detail, W / 2, 1595, 780, 54);
+  }
+
+  ctx.fillStyle = "#d9cdf8";
+  ctx.font = "600 30px Pretendard, sans-serif";
+  ctx.fillText(
+    "행운 숫자 " + currentLucky.num + "  ·  " + currentLucky.item,
+    W / 2,
+    1705
+  );
+
+  // Footer caption
+  ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
+  ctx.font = "500 28px Pretendard, sans-serif";
+  ctx.fillText("재미로 보는 운명의 부적 · 복채 0원", W / 2, 1825);
+
+  return canvas;
+}
+
+$("save-story").onclick = () => {
+  const status = $("save-status");
+  try {
+    const canvas = renderStoryCanvas();
+    const dataUrl = canvas.toDataURL("image/png");
+    const a = document.createElement("a");
+    const cat = CATEGORIES[pick];
+    a.href = dataUrl;
+    a.download = "운명의부적-" + cat.key + ".png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    status.textContent = "스토리(9:16) 이미지가 준비됐어요! 저장·공유 시트에서 인스타 스토리로 올려 주세요.";
+  } catch (e) {
+    status.textContent = "이미지 저장 중 문제가 생겼어요. 화면 캡처로도 인스타에 바로 올릴 수 있어요!";
+  }
+};
+</script>
+</body>
+</html>
