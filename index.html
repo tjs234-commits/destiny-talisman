@@ -315,6 +315,62 @@
     line-height: 1.45;
     color: rgba(255, 255, 255, 0.7);
   }
+  #story-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(14, 9, 30, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 16px env(safe-area-inset-bottom, 18px);
+    gap: 10px;
+  }
+  #story-modal-tip {
+    margin: 0;
+    font-family: Pretendard, sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #ffe285;
+    line-height: 1.4;
+  }
+  #story-preview-img {
+    max-width: min(82vw, 310px);
+    max-height: 62vh;
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 226, 133, 0.65);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    background: #140d2e;
+    -webkit-touch-callout: default;
+    user-select: auto;
+  }
+  .modal-btns {
+    display: flex;
+    gap: 8px;
+    width: min(86vw, 320px);
+  }
+  .modal-btns button {
+    flex: 1;
+    margin: 0;
+    padding: 12px 10px;
+    border: 2px solid #202552;
+    border-radius: 14px;
+    font-family: Pretendard, sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #story-share-btn {
+    background: #ffd95a;
+    color: #202552;
+  }
+  #story-close-btn {
+    background: #fff;
+    color: #202552;
+  }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: reduce) {
     #bu.fly, #stage.hit, #stage::before { animation: none; }
@@ -417,6 +473,15 @@
 
   <p class="note">적은 이름과 소원은 어디에도 저장하거나 보내지 않아요.<br>재미로 만들고 인스타에 공유하는 부적이에요.</p>
 </main>
+
+<div id="story-modal" hidden role="dialog" aria-modal="true" aria-label="인스타 스토리 이미지 저장">
+  <p id="story-modal-tip">👇 사진을 <b>꾹~ 눌러서</b> ‘사진 앱에 저장’ 하세요!</p>
+  <img id="story-preview-img" alt="완성된 운명의 부적 인스타 스토리 이미지">
+  <div class="modal-btns">
+    <button type="button" id="story-share-btn" hidden>공유·저장하기</button>
+    <button type="button" id="story-close-btn">닫기</button>
+  </div>
+</div>
 
 <script>
 const CATEGORIES = [
@@ -843,19 +908,65 @@ function renderStoryCanvas() {
   return canvas;
 }
 
+let lastStoryFile = null;
+
+$("story-close-btn").onclick = () => {
+  $("story-modal").hidden = true;
+};
+$("story-modal").onclick = (e) => {
+  if (e.target === $("story-modal")) $("story-modal").hidden = true;
+};
+
+$("story-share-btn").onclick = async () => {
+  if (!lastStoryFile || !navigator.share) return;
+  try {
+    await navigator.share({
+      files: [lastStoryFile],
+      title: "운명의 부적"
+    });
+  } catch (err) {
+    // 사용자가 닫은 경우 무시
+  }
+};
+
 $("save-story").onclick = () => {
   const status = $("save-status");
   try {
     const canvas = renderStoryCanvas();
     const dataUrl = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
     const cat = CATEGORIES[pick];
-    a.href = dataUrl;
-    a.download = "운명의부적-" + cat.key + ".png";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    status.textContent = "스토리(9:16) 이미지가 준비됐어요! 저장·공유 시트에서 인스타 스토리로 올려 주세요.";
+    const filename = "운명의부적-" + cat.key + ".png";
+
+    $("story-preview-img").src = dataUrl;
+    $("story-modal").hidden = false;
+    status.textContent = "위에서 사진을 꾹~ 눌러 ‘사진 앱에 저장’ 하세요!";
+
+    const shareBtn = $("story-share-btn");
+    shareBtn.hidden = true;
+    lastStoryFile = null;
+
+    if (canvas.toBlob) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        try {
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            lastStoryFile = file;
+            shareBtn.hidden = false;
+          }
+        } catch (e) {}
+      }, "image/png");
+    }
+
+    const isTouchIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+    if (!isTouchIOS) {
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
   } catch (e) {
     status.textContent = "이미지 저장 중 문제가 생겼어요. 화면 캡처로도 인스타에 바로 올릴 수 있어요!";
   }
